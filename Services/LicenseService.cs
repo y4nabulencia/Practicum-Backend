@@ -7,6 +7,11 @@ namespace LicenseApi.Services
     {
         private readonly string connStr = "server=localhost;userid=root;password=;database=timetable_system";
 
+        public string GetConnectionString()
+        {
+            return connStr;
+        }
+
         // Generate a license key
         public string GenerateLicenseKey()
         {
@@ -144,6 +149,27 @@ namespace LicenseApi.Services
 
             int count = Convert.ToInt32(cmd.ExecuteScalar());
             return count > 0;
+        }
+
+        public User? GetUserByCredentials(string username, string password)
+        {
+            using var conn = new MySqlConnection(connStr);
+            conn.Open();
+
+            var cmd = new MySqlCommand("SELECT * FROM clients WHERE username = @Username AND password = @Password", conn);
+            cmd.Parameters.AddWithValue("@Username", username);
+            cmd.Parameters.AddWithValue("@Password", password);
+
+            using var reader = cmd.ExecuteReader();
+            if (reader.Read())
+            {
+                return new User
+                {
+                    Username = reader["username"].ToString()!,
+                    DepartmentId = reader["DepartmentId"].ToString()!
+                };
+            }
+            return null;
         }
     }
 }

@@ -37,14 +37,16 @@ namespace LicenseApi.Models
 
     public class LoginRequest
     {
-        public string Username { get; set; } = null!;
-        public string Password { get; set; } = null!;
+        public required string Username { get; set; }
+        public required string Password { get; set; }
+        public required string DepartmentId { get; set; }
     }
 
     public class LoginResponse
     {
         public bool Success { get; set; }
         public required string Message { get; set; }
+        public string? DepartmentId { get; set; }
     }
 
     public class License
@@ -57,5 +59,11 @@ namespace LicenseApi.Models
         public bool IsActive { get; set; }
         public required string HWID { get; set; }
         public required string DepartmentId { get; set; }
+    }
+
+    public class User
+    {
+        public string Username { get; set; } = null!;
+        public string DepartmentId { get; set; } = null!;
     }
 }
