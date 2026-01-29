@@ -1,36 +1,36 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\Bembang\\Desktop\\LicenseApi\\LicenseApi\\LicenseApi.csproj": {}
+    "C:\\Users\\Maruf\\Desktop\\2025 Desktop Folders\\FMESD Related Files\\LicenseApi\\LicenseApi\\LicenseApi.csproj": {}
   },
   "projects": {
-    "C:\\Users\\Bembang\\Desktop\\LicenseApi\\LicenseApi\\LicenseApi.csproj": {
+    "C:\\Users\\Maruf\\Desktop\\2025 Desktop Folders\\FMESD Related Files\\LicenseApi\\LicenseApi\\LicenseApi.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\Bembang\\Desktop\\LicenseApi\\LicenseApi\\LicenseApi.csproj",
+        "projectUniqueName": "C:\\Users\\Maruf\\Desktop\\2025 Desktop Folders\\FMESD Related Files\\LicenseApi\\LicenseApi\\LicenseApi.csproj",
         "projectName": "LicenseApi",
-        "projectPath": "C:\\Users\\Bembang\\Desktop\\LicenseApi\\LicenseApi\\LicenseApi.csproj",
-        "packagesPath": "C:\\Users\\Bembang\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\Bembang\\Desktop\\LicenseApi\\LicenseApi\\obj\\",
+        "projectPath": "C:\\Users\\Maruf\\Desktop\\2025 Desktop Folders\\FMESD Related Files\\LicenseApi\\LicenseApi\\LicenseApi.csproj",
+        "packagesPath": "C:\\Users\\Maruf\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\Maruf\\Desktop\\2025 Desktop Folders\\FMESD Related Files\\LicenseApi\\LicenseApi\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "C:\\Users\\Bembang\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\Maruf\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
         "originalTargetFrameworks": [
-          "net9.0"
+          "net8.0"
         ],
         "sources": {
           "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
-          "net9.0": {
-            "targetAlias": "net9.0",
+          "net8.0": {
+            "targetAlias": "net8.0",
             "projectReferences": {}
           }
         },
@@ -47,12 +47,12 @@
         "SdkAnalysisLevel": "10.0.100"
       },
       "frameworks": {
-        "net9.0": {
-          "targetAlias": "net9.0",
+        "net8.0": {
+          "targetAlias": "net8.0",
           "dependencies": {
             "Microsoft.AspNetCore.OpenApi": {
               "target": "Package",
-              "version": "[9.0.8, )"
+              "version": "[8.0.11, )"
             },
             "MySql.Data": {
               "target": "Package",
@@ -70,6 +70,24 @@
           ],
           "assetTargetFallback": true,
           "warn": true,
+          "downloadDependencies": [
+            {
+              "name": "Microsoft.AspNetCore.App.Ref",
+              "version": "[8.0.23, 8.0.23]"
+            },
+            {
+              "name": "Microsoft.NETCore.App.Host.win-x64",
+              "version": "[8.0.23, 8.0.23]"
+            },
+            {
+              "name": "Microsoft.NETCore.App.Ref",
+              "version": "[8.0.23, 8.0.23]"
+            },
+            {
+              "name": "Microsoft.WindowsDesktop.App.Ref",
+              "version": "[8.0.23, 8.0.23]"
+            }
+          ],
           "frameworkReferences": {
             "Microsoft.AspNetCore.App": {
               "privateAssets": "none"
@@ -78,7 +96,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.100-rc.1.25451.107/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.102/PortableRuntimeIdentifierGraph.json"
         }
       }
     }

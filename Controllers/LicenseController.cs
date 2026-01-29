@@ -20,9 +20,8 @@ namespace LicenseApi.Controllers
             _licenseService = licenseService;
         }
 
-        // create a new license key
         [HttpPost("generate")]
-        public IActionResult Generate([FromBody] LicenseRequest req)
+        public async Task<IActionResult> Generate([FromBody] LicenseRequest req)
         {
             if (string.IsNullOrEmpty(req.Department))
                 return BadRequest("Department is required.");
@@ -31,9 +30,24 @@ namespace LicenseApi.Controllers
             DateTime expiry = req.ExpiryDate ?? new DateTime(9999, 12, 31, 23, 59, 59);
 
             string licenseKey = _licenseService.GenerateLicenseKey();
-            _licenseService.SaveLicenseToDB(licenseKey, req.Username, req.Department, expiry);
+            await _licenseService.SaveLicenseToDBAsync(licenseKey, req.Username, req.Department, expiry, req.LicenseType);
 
             return Ok(new { licenseKey });
+        }
+
+        [HttpPost("admin/login")]
+        public IActionResult AdminLogin([FromBody] AdminLoginRequest req)
+        {
+            // Special hardcoded secret for the admin portal
+            // In production, this would be in appsettings.json or a vault
+            const string SECURE_ADMIN_KEY = "FMESD-ADMIN-2026-X9";
+
+            if (req.SecretKey == SECURE_ADMIN_KEY)
+            {
+                return Ok(new { success = true, role = "SuperAdmin", message = "Access Granted" });
+            }
+
+            return Unauthorized(new { success = false, message = "Invalid Administration Secret" });
         }
 
         [HttpPost("validate-department")]
@@ -62,17 +76,26 @@ namespace LicenseApi.Controllers
                     issueDate = l.IssueDate,
                     expiryDate = l.ExpiryDate,
                     isActive = l.IsActive,
-                    hwid = l.HWID
+                    hwid = l.HWID,
+                    licenseType = l.LicenseType
                 });
 
             return Ok(items);
         }
 
+        [HttpGet("my-license/{username}")]
+        public async Task<IActionResult> GetMyLicense(string username)
+        {
+            var license = await _licenseService.GetLicenseByUsernameAsync(username);
+            if (license == null) return NotFound("License not found for this user.");
+            return Ok(license);
+        }
+
         // update status base on toggle
         [HttpPost("update-status")]
-        public IActionResult UpdateStatus([FromBody] LicenseStatusUpdate req)
+        public async Task<IActionResult> UpdateStatus([FromBody] LicenseStatusUpdate req)
         {
-            bool success = _licenseService.UpdateLicenseStatus(req.LicenseKey, req.IsActive);
+            bool success = await _licenseService.UpdateLicenseStatusAsync(req.LicenseKey, req.IsActive);
             if (success)
                 return Ok(new { message = "Status updated" });
             return BadRequest(new { message = "Failed to update status" });
@@ -101,7 +124,8 @@ namespace LicenseApi.Controllers
                 }
 
                 if (!string.IsNullOrEmpty(license.HWID) &&
-                    !string.Equals(license.HWID, req.HWID, StringComparison.OrdinalIgnoreCase))
+                    !string.Equals(license.HWID, req.HWID, StringComparison.OrdinalIgnoreCase) &&
+                    license.LicenseType == "Individual")
                 {
                     return Ok(new LicenseValidationResult { IsValid = false, Reason = "License Key is registered to another machine." });
                 }
@@ -129,7 +153,8 @@ namespace LicenseApi.Controllers
                     HWID = license.HWID,
                     AssignedTo = license.Username,
                     IsActive = license.IsActive,
-                    DepartmentId = license.DepartmentId
+                    DepartmentId = license.DepartmentId,
+                    LicenseType = license.LicenseType
                 });
             }
             catch (MySql.Data.MySqlClient.MySqlException ex)
@@ -206,7 +231,8 @@ namespace LicenseApi.Controllers
                     IsActive = true,
                     HWID = license.HWID,
                     AssignedTo = license.Username,
-                    Department = license.Department
+                    Department = license.Department,
+                    LicenseType = license.LicenseType
                 });
             }
             catch (MySql.Data.MySqlClient.MySqlException ex)
@@ -239,24 +265,34 @@ namespace LicenseApi.Controllers
                     return Ok(new LoginResponse
                     {
                         Success = false,
-                        Message = "This account doesn't exist or has been deleted permanently."
+                        Message = "Invalid username or password."
                     });
                 }
 
-                if (!string.Equals(user.DepartmentId, req.DepartmentId, StringComparison.OrdinalIgnoreCase))
+                if (user.AccountType == "Individual" && !string.IsNullOrEmpty(req.HWID))
                 {
-                    return Ok(new LoginResponse
+                    if (string.IsNullOrEmpty(user.LastHwid))
                     {
-                        Success = false,
-                        Message = "This account does not belong to your current department."
-                    });
+                        _licenseService.UpdateUserHwid(user.Username, req.HWID);
+                    }
+                    else if (!string.Equals(user.LastHwid, req.HWID, StringComparison.OrdinalIgnoreCase))
+                    {
+                        return Ok(new LoginResponse
+                        {
+                            Success = false,
+                            Message = "Security Alert: This Individual account is locked to another machine. Multi-device access requires a Corporate license."
+                        });
+                    }
                 }
 
                 return Ok(new LoginResponse
                 {
                     Success = true,
                     Message = "Welcome!",
-                    DepartmentId = user.DepartmentId
+                    DepartmentId = user.DepartmentId,
+                    DepartmentName = user.DepartmentName,
+                    Role = user.Role,
+                    AccountType = user.AccountType
                 });
             }
             catch (MySql.Data.MySqlClient.MySqlException ex)
@@ -275,6 +311,44 @@ namespace LicenseApi.Controllers
                     Message = ex.Message
                 });
             }
+        }
+
+        [HttpPost("register")]
+        public IActionResult Register([FromBody] RegisterRequest req)
+        {
+            try
+            {
+                if (_licenseService.UserExists(req.Username))
+                {
+                    return BadRequest(new { success = false, message = "Username already exists." });
+                }
+
+                bool success = _licenseService.CreateUser(req.Username, req.Password, req.LicenseKey);
+                if (success)
+                {
+                    return Ok(new { success = true, message = "Account created successfully!" });
+                }
+                return BadRequest(new { success = false, message = "Failed to create account." });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpGet("users")]
+        public async Task<IActionResult> GetAllUsers()
+        {
+            var users = await _licenseService.GetAllUsersAsync();
+            return Ok(users);
+        }
+
+        [HttpPut("user/{username}")]
+        public async Task<IActionResult> UpdateUser(string username, [FromBody] UserUpdateRequested req)
+        {
+            var success = await _licenseService.UpdateUserAsync(username, req.AccountType, req.DepartmentId, req.Role);
+            if (success) return Ok(new { success = true, message = "User updated successfully." });
+            return BadRequest(new { success = false, message = "Failed to update user." });
         }
     }
 }
