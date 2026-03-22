@@ -1,0 +1,6 @@
+-- Factory Reset Script (Nuclear Option)
+-- This script completely wipes the database to allow for a fresh setup.
+-- WARNING: This will delete everything in the timetable_system database.
+
+DROP DATABASE IF EXISTS timetable_system;
+CREATE DATABASE timetable_system;

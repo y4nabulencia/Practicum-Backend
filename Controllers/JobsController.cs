@@ -61,11 +61,45 @@ namespace LicenseApi.Controllers
             return NotFound("Job not found or update failed");
         }
 
+        [HttpPost("{id}/cancel")]
+        public async Task<IActionResult> CancelJob(int id, [FromQuery] string username)
+        {
+            if (string.IsNullOrEmpty(username))
+            {
+                return BadRequest("Username is required.");
+            }
+
+            var success = await _jobService.CancelJobAsync(id, username);
+            if (success) return Ok(new { message = "Job cancelled successfully" });
+            return NotFound("Job not found or cancellation failed");
+        }
+
         [HttpGet("departments")]
         public async Task<IActionResult> GetDepartments()
         {
             var departments = await _jobService.GetAllDepartmentsAsync();
             return Ok(departments);
+        }
+
+        [HttpPost("departments")]
+        public async Task<IActionResult> CreateDepartment([FromBody] Department dept)
+        {
+            if (string.IsNullOrEmpty(dept.DepartmentId) || string.IsNullOrEmpty(dept.DepartmentName))
+            {
+                return BadRequest("DepartmentId and DepartmentName are required.");
+            }
+
+            var success = await _jobService.CreateDepartmentAsync(dept);
+            if (success) return Ok(new { message = "Department created successfully" });
+            return StatusCode(500, "Failed to create department");
+        }
+
+        [HttpDelete("departments/{id}")]
+        public async Task<IActionResult> DeleteDepartment(string id)
+        {
+            var success = await _jobService.DeleteDepartmentAsync(id);
+            if (success) return Ok(new { message = "Department deleted successfully" });
+            return NotFound("Department not found or deletion failed");
         }
     }
 }
